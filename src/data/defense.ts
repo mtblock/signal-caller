@@ -1,4 +1,5 @@
 import type { DefCall, ZoneName } from '../engine/types';
+import { LEGEND_CALLS } from './legends';
 
 // Zone landmarks: x across the field, y depth from the line of scrimmage, r = area of responsibility.
 export const ZONES: Record<ZoneName, { x: number; y: number; r: number; deep: boolean }> = {
@@ -136,6 +137,7 @@ export const DEF_CALLS: DefCall[] = [
     desc: 'Three rushers, eight dropping. Gives up anything short to protect deep.',
     beatIt: 'Take the free yards underneath and get out of bounds. Run the ball.',
   },
+  ...LEGEND_CALLS,
 ];
 
 export const callById = (id: string): DefCall => {

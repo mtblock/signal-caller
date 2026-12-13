@@ -25,4 +25,15 @@ export const ROUTES: Record<RouteName, Vec[]> = {
   stick: [{ x: 0, y: 6 }, { x: -1, y: 6 }],
   check: [{ x: -3, y: 1 }, { x: -5, y: 4 }],
   deepCross: [{ x: 1, y: 6 }, { x: 22, y: 16 }, { x: 34, y: 19 }],
+  whip: [{ x: 2, y: 4 }, { x: 3, y: 5 }, { x: -8, y: 5 }],
+  snag: [{ x: 0, y: 4 }, { x: 3, y: 6 }],
+  sail: [{ x: 0, y: 8 }, { x: -8, y: 16 }, { x: -11, y: 17 }],
+  custom: [],
+};
+
+/** Where each route is typically thrown, in yards past the line. Used to tag plays (quick / deep). */
+export const ROUTE_DEPTH: Record<RouteName, number> = {
+  go: 30, fade: 30, seam: 28, slant: 6, out: 10, speedOut: 5, in: 6, dig: 12, curl: 11, hitch: 5,
+  comeback: 13, post: 25, corner: 22, flat: 3, wheel: 25, drag: 5, under: 3, stick: 6, check: 3,
+  deepCross: 18, whip: 5, snag: 6, sail: 16, custom: 0,
 };

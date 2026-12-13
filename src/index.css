@@ -1,17 +1,41 @@
 :root {
+  --bg: #0d0e1c;
+  --panel: #161830;
+  --panel2: #1e2142;
+  --line: #2f3366;
+  --ink: #eef0ff;
+  --dim: #9aa0d0;
+  --yellow: #ffd23f;
+  --red: #ff4d5e;
+  --cyan: #3ee6ff;
+  --green: #4cff7a;
+  --pixel: 'Press Start 2P', ui-monospace, Menlo, monospace;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #e8ece9;
-  background: #0d1612;
+  color: var(--ink);
+  background: var(--bg);
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; }
-button {
-  font: inherit; color: inherit; cursor: pointer;
-  background: #1c2a24; border: 1px solid #2f4339; border-radius: 8px; padding: 8px 12px;
+body {
+  margin: 0; min-height: 100vh;
+  background: radial-gradient(ellipse at 50% -20%, #262a5c 0%, var(--bg) 60%) fixed;
 }
-button:hover:not(:disabled) { background: #253830; }
-button:disabled { opacity: 0.4; cursor: default; }
-button.primary { background: #2f7d4f; border-color: #3c9a62; font-weight: 600; }
-button.primary:hover { background: #379259; }
-button.big { padding: 12px 18px; font-size: 1.05rem; }
+button {
+  font-family: var(--pixel); font-size: 10px; line-height: 1.5; letter-spacing: 0.5px;
+  color: var(--ink); cursor: pointer;
+  background: var(--panel2); border: 3px solid var(--line); border-radius: 0; padding: 9px 12px;
+  box-shadow: 3px 3px 0 #000;
+  transition: transform 0.05s;
+}
+button:hover:not(:disabled) { border-color: var(--cyan); }
+button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+button:disabled { opacity: 0.35; cursor: default; }
+button.primary { background: var(--yellow); color: #1a1300; border-color: #fff3b0; }
+button.primary:hover:not(:disabled) { border-color: #fff; }
+button.big { padding: 14px 22px; font-size: 13px; }
+button small { font-family: system-ui, sans-serif; letter-spacing: 0; }
+kbd { font-family: var(--pixel); font-size: 8px; padding: 1px 4px; border: 1px solid currentColor; opacity: 0.7; margin-left: 4px; }
+input, select {
+  font: inherit; color: var(--ink); background: #0b0c18; border: 3px solid var(--line); padding: 8px; width: 100%;
+}
+h1, h2, h3, h4 { font-family: var(--pixel); font-weight: 400; letter-spacing: 1px; }
