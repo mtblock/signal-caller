@@ -448,3 +448,74 @@ button.link { background: none; border: none; box-shadow: none; color: var(--cya
 
 .player-card .streak { display: block; color: #ff8a3d; }
 .records .badge.perfect { color: #e5e4e2; border-color: #e5e4e2; }
+
+/* ── hub ────────────────────────────────────────── */
+.hub-title { background: linear-gradient(90deg, #2c8a3c 0 50%, #4f9f3c 50% 100%); }
+.hub-title::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; background: #fff; opacity: 0.6; }
+.hub-title h1, .hub-title .sub { position: relative; z-index: 1; }
+.hub-h { font-size: clamp(18px, 4vw, 28px); color: var(--yellow); text-shadow: 4px 4px 0 #000; margin: 10px 0 0; }
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hub-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 12px; }
+.hub-btn b { font-weight: 400; font-size: 13px; }
+.hub-btn small { font-size: 0.8rem; color: #c8cdf0; line-height: 1.35; }
+.hub-btn.primary small { color: #3a2c00; }
+.hub-btn.today { background: #2a1a46; border-color: #8a5cff; }
+.hub-btn.today b { color: #d8c4ff; }
+.sport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.menu > .sport-grid { width: min(760px, 100%); }
+.sport-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 10px; }
+.sport-card b { font-weight: 400; font-size: 12px; }
+.sport-card small { font-size: 0.78rem; color: #c8cdf0; line-height: 1.3; }
+.sport-card.soon { opacity: 0.45; }
+.sport-icon { font-size: 34px; line-height: 1; }
+.today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.menu > .today-grid { width: min(760px, 100%); }
+.today-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; background: var(--panel); border: 3px solid var(--line); box-shadow: 4px 4px 0 #000; }
+.today-card > b { font-family: var(--pixel); font-weight: 400; font-size: 11px; color: var(--yellow); }
+.today-card > small { color: #c8cdf0; font-size: 0.82rem; line-height: 1.4; }
+.today-result { display: flex; flex-direction: column; gap: 4px; padding: 8px; width: 100%; background: #0f1024; border: 2px solid #3a5a3a; }
+.today-result span { font-size: 0.7rem; color: var(--green); }
+.today-result b { font-family: var(--pixel); font-weight: 400; font-size: 14px; }
+.today-result small { color: var(--dim); font-size: 0.75rem; }
+.today-result.open { border-color: var(--line); color: var(--dim); font-size: 0.8rem; }
+.today-card button { width: 100%; }
+.daily-history table, .course-bests { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.daily-history td, .daily-history th, .course-bests td { padding: 5px 8px; border-bottom: 1px dashed var(--line); text-align: left; }
+.daily-history th { font-family: var(--pixel); font-size: 8px; font-weight: 400; color: var(--dim); }
+@media (max-width: 640px) {
+  .hub-grid, .today-grid { grid-template-columns: 1fr; }
+  .sport-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ── statistics ─────────────────────────────────── */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.stat-tiles div { display: flex; flex-direction: column; gap: 5px; padding: 10px; background: #0f1024; border: 2px solid var(--line); }
+.stat-tiles b { font-family: var(--pixel); font-weight: 400; font-size: 13px; color: var(--yellow); }
+.stat-tiles span { font-size: 0.75rem; color: var(--dim); }
+.stats-screen h3 { font-size: 10px; color: var(--dim); }
+.spark { margin-top: 14px; }
+.spark span { font-size: 0.75rem; color: var(--dim); }
+.spark > div { display: flex; align-items: flex-end; gap: 3px; height: 70px; border-bottom: 2px solid var(--line); margin-top: 6px; }
+.spark i { flex: 1; background: #9ad0ff; max-width: 22px; }
+.spark i.under { background: #ff5a5a; }
+
+/* ── locker additions ───────────────────────────── */
+.tabs.sub button { font-size: 8px; padding: 7px 10px; }
+.badge-filter { margin-bottom: 12px; max-width: 520px; }
+.badge-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.badge-card { grid-template-columns: 60px 1fr auto; }
+.badge-icon.locked { filter: grayscale(1) brightness(0.55); opacity: 0.7; }
+.gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
+.item.gear { gap: 5px; }
+.gear-blurb { font-size: 0.76rem; color: #c8cdf0; line-height: 1.3; }
+.gear-note { font-size: 0.72rem; color: var(--yellow); }
+.gstat { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 6px; width: 100%; }
+.gstat span { font-size: 0.68rem; color: var(--dim); }
+.gstat .bar { height: 7px; background: #0b0c18; border: 1px solid var(--line); }
+.gstat .bar div { height: 100%; background: #8a90c0; }
+.gstat .bar div.up { background: var(--green); }
+.gstat .bar div.down { background: #ff7a5a; }
+.golfer-preview { width: 100%; max-width: 200px; display: block; margin: 0 auto; }
+.gear-top { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; width: 100%; }
+.gear-top > div { display: flex; flex-direction: column; gap: 3px; }
+.club-icon { display: block; }

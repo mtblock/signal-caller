@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
+import { GEAR, GEAR_SLOTS, OUTFIT, outfitColor, type Gear, type OutfitSlot } from '../golf/clubs';
+import { loadGolfCareer } from '../golf/stats';
+import { ClubIcon, SLOT_KIND } from '../golf/ClubIcon';
 import { COSMETICS, RANKS, SLOT_LABEL, type Cosmetic, type Slot } from '../data/cosmetics';
 import { BADGES } from '../data/badges';
 import { LADDER } from '../data/ladder';
@@ -11,8 +14,12 @@ import { BadgeIcon } from './BadgeIcon';
 import { Sprite, teamPalette } from './sprites';
 import { yourUniform } from './look';
 
-type Tab = 'profile' | 'uniform' | 'field' | 'ladder' | 'career';
-const TABS: [Tab, string][] = [['profile', 'Profile & badges'], ['uniform', 'Uniform'], ['field', 'Field & stadium'], ['ladder', 'Legends ladder'], ['career', 'Career']];
+type Tab = 'profile' | 'football' | 'golf';
+type FbTab = 'uniform' | 'field' | 'ladder';
+type GolfTab = 'bag' | 'outfit';
+const TABS: [Tab, string][] = [['profile', 'Profile & badges'], ['football', '🏈 Football'], ['golf', '⛳ Golf']];
+type BadgeFilter = 'all' | 'football' | 'golf' | 'every';
+const FILTERS: [BadgeFilter, string][] = [['all', 'All'], ['football', 'Football'], ['golf', 'Golf'], ['every', 'Every sport']];
 const UNIFORM_SLOTS: Slot[] = ['jersey', 'helmet', 'facemask', 'sleeves', 'socks', 'cleats'];
 const FIELD_SLOTS: Slot[] = ['turf', 'endzone', 'crowd'];
 
@@ -21,7 +28,42 @@ interface Props {
   career: Career;
   onChange: (p: Profile) => void;
   onBack: () => void;
-  careerTable: ReactNode;
+}
+
+const OUTFIT_SLOTS: [OutfitSlot, string][] = [['shirt', 'Shirt'], ['pants', 'Pants'], ['cap', 'Hat'], ['ball', 'Ball']];
+
+function StatBar({ label, v, lo = 0.6, hi = 1.6 }: { label: string; v: number; lo?: number; hi?: number }) {
+  const pct = Math.max(4, Math.min(100, ((v - lo) / (hi - lo)) * 100));
+  return (
+    <div className="gstat">
+      <span>{label}</span>
+      <div className="bar"><div style={{ width: `${pct}%` }} className={v > 1.001 ? 'up' : v < 0.999 ? 'down' : ''} /></div>
+    </div>
+  );
+}
+
+function gearNotes(g: Gear): string[] {
+  const n: string[] = [];
+  if (g.rough !== undefined) n.push(`Rough costs ${Math.round((1 - g.rough) * 100)}% less`);
+  if (g.sand !== undefined) n.push(`Bunker shots ${Math.round((1 - g.sand) * 100)}% easier`);
+  if (g.read !== undefined) n.push(`Shows ${Math.round(g.read * 100)}% of the putt line on Pro`);
+  return n;
+}
+
+function Golfer({ o }: { o: Record<OutfitSlot, string> }) {
+  return (
+    <svg viewBox="0 0 40 60" className="golfer-preview">
+      <ellipse cx={20} cy={57} rx={12} ry={2.5} fill="#000" opacity={0.3} />
+      <rect x={13} y={36} width={6} height={19} fill={outfitColor(o, 'pants')} stroke="#000" strokeWidth={0.6} />
+      <rect x={21} y={36} width={6} height={19} fill={outfitColor(o, 'pants')} stroke="#000" strokeWidth={0.6} />
+      <rect x={11} y={18} width={18} height={20} rx={3} fill={outfitColor(o, 'shirt')} stroke="#000" strokeWidth={0.6} />
+      <circle cx={20} cy={12} r={6} fill="#d9a066" stroke="#000" strokeWidth={0.6} />
+      <path d="M13.5,10 Q14,4.5 20,4.5 Q26,4.5 26.5,10 Z" fill={outfitColor(o, 'cap')} stroke="#000" strokeWidth={0.6} />
+      <rect x={24} y={9} width={7} height={2} fill={outfitColor(o, 'cap')} stroke="#000" strokeWidth={0.4} />
+      <line x1={28} y1={30} x2={34} y2={54} stroke="#bbb" strokeWidth={1.2} />
+      <circle cx={8} cy={55} r={2} fill={outfitColor(o, 'ball')} stroke="#000" strokeWidth={0.5} />
+    </svg>
+  );
 }
 
 /** A small preview of one item. */
@@ -78,8 +120,12 @@ function Status({ earned }: { earned: boolean }) {
   return DEV_UNLOCK_ALL ? <span className="st dev">Dev unlocked</span> : <span className="st locked">🔒 Locked</span>;
 }
 
-export function Locker({ profile, career, onChange, onBack, careerTable }: Props) {
+export function Locker({ profile, career, onChange, onBack }: Props) {
   const [tab, setTab] = useState<Tab>('profile');
+  const [fbTab, setFbTab] = useState<FbTab>('uniform');
+  const [golfTab, setGolfTab] = useState<GolfTab>('bag');
+  const [filter, setFilter] = useState<BadgeFilter>('all');
+  const golf = loadGolfCareer();
   const totals = careerTotals(career, profile);
   const { rank, next } = rankFor(totals.points);
   const uni = yourUniform(profile.look);
@@ -115,21 +161,6 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
       </div>
       {DEV_UNLOCK_ALL && <p className="fine dev-note">Developer mode: everything is unlocked to use. Each item still shows how it's earned and whether you've earned it for real.</p>}
 
-      <div className="rank-card">
-        <div>
-          <div className="rank-name">{rank.name}</div>
-          <small>{totals.points.toLocaleString()} career QB points · {totals.games} games</small>
-        </div>
-        <div className="rank-bar">
-          {next ? (
-            <>
-              <div className="bar"><div style={{ width: `${Math.min(100, ((totals.points - rank.points) / (next.points - rank.points)) * 100)}%` }} /></div>
-              <small>{(next.points - totals.points).toLocaleString()} to {next.name}</small>
-            </>
-          ) : <small>Top rank reached.</small>}
-        </div>
-      </div>
-
       <div className="tabs">
         {TABS.map(([id, label]) => <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>)}
       </div>
@@ -145,18 +176,21 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
                 {profile.name || 'YOU'}
               </span>
             </div>
-            <p className="fine">Your name goes on the scoreboard and in your end zone. Pick any badge below to show next to it.</p>
+            <p className="fine">Your name and badge follow you into every sport: the scoreboard, your end zone, and (soon) leaderboards. Pick any earned badge below to show next to it.</p>
           </section>
           <section className="panel">
             <h2>Badges <small>{earnedCount} of {BADGES.length} earned</small></h2>
+            <div className="seg-control badge-filter">
+              {FILTERS.map(([id, label]) => <button key={id} className={filter === id ? 'active' : ''} onClick={() => setFilter(id)}>{label}</button>)}
+            </div>
             <div className="badge-grid">
-              {BADGES.map((b) => {
+              {BADGES.filter((b) => filter === 'all' || (filter === 'every' ? b.sport === 'all' : b.sport === filter)).map((b) => {
                 const earned = !!profile.earned[b.id];
                 const ok = DEV_UNLOCK_ALL || earned;
-                const prog = b.progress?.(totals);
+                const prog = b.progress?.(totals) ?? b.golfProgress?.(golf);
                 return (
                   <div key={b.id} className={`badge-card ${earned ? 'earned' : ''} ${profile.badge === b.id ? 'on' : ''}`}>
-                    <BadgeIcon icon={b.icon} size={40} locked={!earned} title={b.name} />
+                    <BadgeIcon icon={b.icon} size={56} locked={!earned} title={b.name} />
                     <div className="badge-text">
                       <strong>{b.name}</strong>
                       <small>{b.desc}</small>
@@ -172,7 +206,7 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
             </div>
           </section>
           <section className="panel">
-            <h2>Ranks</h2>
+            <h2>Football ranks</h2>
             <div className="ranks">
               {RANKS.map((r) => (
                 <div key={r.id} className={`rank-step ${totals.points >= r.points ? 'reached' : ''}`}>
@@ -181,12 +215,37 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
                 </div>
               ))}
             </div>
-            <p className="fine">Career QB points from every game, any difficulty. Harder difficulties score more points per play. Ranks unlock uniforms, helmets, gear and field looks.</p>
+            <p className="fine">Football rank: career QB points from every game, any difficulty. Harder difficulties score more points per play. Ranks unlock uniforms, helmets, gear and field looks.</p>
           </section>
         </>
       )}
 
-      {tab === 'uniform' && (
+      {tab === 'football' && (
+        <>
+      <div className="rank-card">
+            <div>
+              <div className="rank-name">{rank.name}</div>
+              <small>{totals.points.toLocaleString()} career QB points · {totals.games} games</small>
+            </div>
+            <div className="rank-bar">
+              {next ? (
+                <>
+                  <div className="bar"><div style={{ width: `${Math.min(100, ((totals.points - rank.points) / (next.points - rank.points)) * 100)}%` }} /></div>
+                  <small>{(next.points - totals.points).toLocaleString()} to {next.name}</small>
+                </>
+              ) : <small>Top rank reached.</small>}
+            </div>
+          </div>
+
+          <div className="tabs sub">
+            {([['uniform', 'Uniform'], ['field', 'Field & stadium'], ['ladder', 'Legends ladder']] as [FbTab, string][]).map(([id, label]) => (
+              <button key={id} className={fbTab === id ? 'active' : ''} onClick={() => setFbTab(id)}>{label}</button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {tab === 'football' && fbTab === 'uniform' && (
         <div className="locker-split">
           <div className="preview">
             <svg viewBox="-3.5 -3.4 7 3.8" className="uni-preview">
@@ -199,14 +258,14 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
         </div>
       )}
 
-      {tab === 'field' && (
+      {tab === 'football' && fbTab === 'field' && (
         <div>
           <p className="fine">Your field and home crowd show up in home games. On the road you play in their stadium, in front of their crowd.</p>
           {itemGrid(FIELD_SLOTS)}
         </div>
       )}
 
-      {tab === 'ladder' && (
+      {tab === 'football' && fbTab === 'ladder' && (
         <section className="panel">
           <h2>Legends ladder</h2>
           <p className="fine">Beat each legendary defense to unlock the next one, and its colors for your locker. Beat all eight for The Gauntlet.</p>
@@ -233,7 +292,74 @@ export function Locker({ profile, career, onChange, onBack, careerTable }: Props
         </section>
       )}
 
-      {tab === 'career' && careerTable}
+      {tab === 'golf' && (
+        <>
+          <div className="tabs sub">
+            <button className={golfTab === 'bag' ? 'active' : ''} onClick={() => setGolfTab('bag')}>The bag</button>
+            <button className={golfTab === 'outfit' ? 'active' : ''} onClick={() => setGolfTab('outfit')}>Outfit & ball</button>
+          </div>
+          {golfTab === 'bag' && (
+            <div>
+              <p className="fine">Equipment changes how clubs play, with tradeoffs. Today's daily round always uses the standard bag so scores compare.</p>
+              {GEAR_SLOTS.map(([slot, label]) => (
+                <section key={slot} className="locker-slot">
+                  <h3>{label}</h3>
+                  <div className="gear-grid">
+                    {GEAR.filter((g) => g.slot === slot).map((g) => {
+                      const ok = available(g.unlock, profile, totals.points);
+                      const isMet = met(g.unlock, profile, totals.points);
+                      const on = profile.bag[slot] === g.id;
+                      return (
+                        <button key={g.id} disabled={!ok} className={`item gear ${on ? 'on' : ''} ${ok ? '' : 'locked'}`} onClick={() => onChange({ ...profile, bag: { ...profile.bag, [slot]: g.id } })}>
+                          <div className="gear-top">
+                            <ClubIcon kind={SLOT_KIND[slot]} look={g.look} size={52} />
+                            <div>
+                              <span className="item-name">{g.name}</span>
+                              <span className="gear-blurb">{g.blurb}</span>
+                            </div>
+                          </div>
+                          {slot !== 'putter' && <StatBar label="Distance" v={g.dist} lo={0.9} hi={1.08} />}
+                          <StatBar label="Forgiveness" v={g.forgive} lo={0.6} hi={1.6} />
+                          {slot !== 'putter' && <StatBar label="Spin" v={g.spin} lo={0.6} hi={1.8} />}
+                          {slot !== 'putter' && <StatBar label="Wind" v={2 - g.flight} lo={0.6} hi={1.5} />}
+                          {gearNotes(g).map((n) => <span key={n} className="gear-note">★ {n}</span>)}
+                          <span className="item-crit">{criterionText(g.unlock)}</span>
+                          <Status earned={isMet} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+          {golfTab === 'outfit' && (
+            <div className="locker-split">
+              <div className="preview"><Golfer o={profile.outfit} /></div>
+              <div>
+                {OUTFIT_SLOTS.map(([slot, label]) => (
+                  <section key={slot} className="locker-slot">
+                    <h3>{label}</h3>
+                    <div className="item-grid">
+                      {OUTFIT.filter((o) => o.slot === slot).map((o) => {
+                        const ok = available(o.unlock, profile, totals.points);
+                        return (
+                          <button key={o.id} disabled={!ok} className={`item ${profile.outfit[slot] === o.id ? 'on' : ''} ${ok ? '' : 'locked'}`} onClick={() => onChange({ ...profile, outfit: { ...profile.outfit, [slot]: o.id } })}>
+                            <svg viewBox="0 0 20 20" className="swatch">{slot === 'ball' ? <circle cx={10} cy={10} r={7} fill={o.color} stroke="#000" strokeWidth={0.8} /> : <rect x={2} y={2} width={16} height={16} fill={o.color} stroke="#000" strokeWidth={0.8} />}</svg>
+                            <span className="item-name">{o.name}</span>
+                            <span className="item-crit">{criterionText(o.unlock)}</span>
+                            <Status earned={met(o.unlock, profile, totals.points)} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

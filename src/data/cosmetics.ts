@@ -1,3 +1,4 @@
+import type { GolfStatKey } from '../golf/clubs';
 // Unlockable looks: uniforms, helmets, gear, field and stadium. Pure cosmetics: nothing here
 // changes how a game plays, so scores stay comparable no matter what you wear.
 
@@ -5,7 +6,8 @@ export type Criterion =
   | { kind: 'free' }
   | { kind: 'rank'; rank: RankId }
   | { kind: 'badge'; badge: string }
-  | { kind: 'legend'; legend: string };
+  | { kind: 'legend'; legend: string }
+  | { kind: 'golf'; stat: GolfStatKey; n: number };
 
 export type RankId = 'backup' | 'starter' | 'proBowl' | 'allPro' | 'mvp' | 'hof';
 

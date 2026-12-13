@@ -8,6 +8,9 @@ import { legendById } from '../data/legends';
 import { DIFFICULTIES, type Career } from './career';
 import type { GameState } from './types';
 import { passerRating, qbGrade } from './game';
+import { DEFAULT_OUTFIT, GEAR, OUTFIT, STANDARD_BAG, type Bag, type GolfStatKey, type Outfit } from '../golf/clubs';
+import { dailyResult, recordDaily, type DailyResult, type DailySport } from './daily';
+import { loadGolfCareer, type GolfCareer, type RoundSummary } from '../golf/stats';
 
 /**
  * Developer switch: everything is available to equip and play, while the locker still shows each
@@ -28,17 +31,20 @@ export interface Profile {
   bestStreak: number;
   /** Games with a perfect 158.3 passer rating. */
   perfectGames: number;
+  /** Golf: equipment in the bag, and what you wear. */
+  bag: Bag;
+  outfit: Outfit;
 }
 
 const KEY = 'qbsim.profile.v1';
 
 export function loadProfile(): Profile {
-  const base: Profile = { name: 'YOU', badge: null, look: { ...DEFAULT_LOOK }, earned: {}, streak: 0, bestStreak: 0, perfectGames: 0 };
+  const base: Profile = { name: 'YOU', badge: null, look: { ...DEFAULT_LOOK }, earned: {}, streak: 0, bestStreak: 0, perfectGames: 0, bag: { ...STANDARD_BAG }, outfit: { ...DEFAULT_OUTFIT } };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const p = JSON.parse(raw) as Partial<Profile>;
-      return { ...base, ...p, look: { ...DEFAULT_LOOK, ...(p.look ?? {}) }, earned: { ...(p.earned ?? {}) } };
+      return { ...base, ...p, look: { ...DEFAULT_LOOK, ...(p.look ?? {}) }, earned: { ...(p.earned ?? {}) }, bag: { ...STANDARD_BAG, ...(p.bag ?? {}) }, outfit: { ...DEFAULT_OUTFIT, ...(p.outfit ?? {}) } };
     }
   } catch {
     // Corrupt or blocked storage: defaults.
@@ -82,6 +88,7 @@ export function met(c: Criterion, p: Profile, careerPoints: number): boolean {
     case 'rank': return careerPoints >= RANKS.find((r) => r.id === c.rank)!.points;
     case 'badge': return !!p.earned[c.badge];
     case 'legend': return !!p.earned[`beat_${c.legend}`];
+    case 'golf': return loadGolfCareer()[c.stat] >= c.n;
   }
 }
 
@@ -97,6 +104,7 @@ export function criterionText(c: Criterion): string {
       return b ? `Earn the ${b.name} badge: ${b.desc}` : 'Earn a badge';
     }
     case 'legend': return `Beat the ${legendById(c.legend)?.name ?? 'legend'}`;
+    case 'golf': return GOLF_CRIT[c.stat](c.n);
   }
 }
 
@@ -105,6 +113,19 @@ export function ladderCriterion(id: string): Criterion {
   const i = LADDER.findIndex((r) => r.id === id);
   return i <= 0 ? { kind: 'free' } : { kind: 'legend', legend: LADDER[i - 1].id };
 }
+
+const GOLF_CRIT: Record<GolfStatKey, (n: number) => string> = {
+  rounds: (n) => `Play ${n} round${n === 1 ? '' : 's'} of golf`,
+  birdies: (n) => `Make ${n} career birdie${n === 1 ? '' : 's'}`,
+  eagles: (n) => `Make ${n === 1 ? 'an eagle' : `${n} eagles`}`,
+  aces: (n) => `Make ${n === 1 ? 'a hole in one' : `${n} holes in one`}`,
+  fairwaysHit: (n) => `Hit ${n} career fairways`,
+  gir: (n) => `Hit ${n} career greens in regulation`,
+  onePutts: (n) => `Make ${n} career one-putts`,
+  underParRounds: (n) => `Finish ${n} round${n === 1 ? '' : 's'} under par`,
+  sandSaves: (n) => `Make ${n} sand save${n === 1 ? '' : 's'}`,
+  longestDrive: (n) => `Hit a ${n}-yard drive`,
+};
 
 // ── awarding ─────────────────────────────────────────────────────────────────
 
@@ -142,10 +163,63 @@ export function recordProgress(g: GameState, career: Career, beforePoints: numbe
     if (b.game?.(summary) || b.career?.(totals)) award(b);
   }
   if (LADDER.every((r) => p.earned[`beat_${r.id}`])) award(badgeById('gauntlet')!);
+  if (p.earned.firstWin && p.earned.golf_under) award(badgeById('twoSport')!);
 
   const was = rankFor(beforePoints).rank;
   const now = rankFor(totals.points).rank;
   const newUnlocks = COSMETICS.filter((c) => !unlockedBefore.has(c.id) && met(c.unlock, p, totals.points));
   saveProfile(p);
   return { profile: p, newBadges, rankUp: now.id !== was.id ? now : null, newUnlocks, streak: p.streak, streakEnded, perfect };
+}
+
+/** Award badges by id (daily challenges, cross-sport). Returns the ones that are new. */
+export function awardBadges(ids: string[]): Badge[] {
+  const p = loadProfile();
+  const today = new Date().toISOString().slice(0, 10);
+  const fresh: Badge[] = [];
+  for (const id of ids) {
+    const b = badgeById(id);
+    if (b && !p.earned[id]) {
+      p.earned[id] = today;
+      fresh.push(b);
+    }
+  }
+  if (fresh.length) saveProfile(p);
+  return fresh;
+}
+
+export interface GolfProgressResult {
+  profile: Profile;
+  newBadges: Badge[];
+  /** Equipment and outfit items that just became available. */
+  newUnlocks: string[];
+}
+
+/** Badges and unlocks after a round of golf. Call after the round is recorded in the golf career. */
+export function recordGolfProgress(r: RoundSummary, before: GolfCareer, after: GolfCareer): GolfProgressResult {
+  const p = loadProfile();
+  const today = new Date().toISOString().slice(0, 10);
+  const newBadges: Badge[] = [];
+  const stat = (c: GolfCareer, x: { unlock: Criterion }) => x.unlock.kind !== 'golf' || c[x.unlock.stat] >= x.unlock.n;
+  const metWith = (c: GolfCareer, x: { unlock: Criterion }) => (x.unlock.kind === 'golf' ? stat(c, x) : met(x.unlock, p, 0));
+  const items = [...GEAR, ...OUTFIT];
+  const before0 = new Set(items.filter((x) => metWith(before, x)).map((x) => x.id));
+  const award = (b: Badge) => {
+    if (p.earned[b.id]) return;
+    p.earned[b.id] = today;
+    newBadges.push(b);
+  };
+  for (const b of BADGES) if (b.golfRound?.(r) || b.golfCareer?.(after)) award(b);
+  if (p.earned.firstWin && p.earned.golf_under) award(badgeById('twoSport')!);
+  const newUnlocks = items.filter((x) => !before0.has(x.id) && metWith(after, x)).map((x) => x.name);
+  saveProfile(p);
+  return { profile: p, newBadges, newUnlocks };
+}
+
+/** Records a Play Today finish (first of the day is official) and awards the daily badges. */
+export function finishDaily(sport: DailySport, r: Omit<DailyResult, 'at'>): { official: boolean; badges: Badge[] } {
+  const official = recordDaily(sport, r);
+  const ids = ['daily_first'];
+  if (dailyResult('football') && dailyResult('golf')) ids.push('daily_double');
+  return { official, badges: awardBadges(ids) };
 }
