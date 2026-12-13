@@ -123,8 +123,11 @@ export function LivePlay(props: Props) {
     if (throwTo(sim, slot, type)) setFrame((f) => f + 1);
   };
   /** Clicking or keying a receiver: throw now (All-Pro, Legend), or pause to pick the throw (Rookie, Pro). */
+  // Rookie can switch receivers (or back out) while paused; on Pro the first pick is locked in.
+  const canRetarget = game.difficulty === 'rookie';
   const chooseReceiver = (slot: Slot, alt: boolean) => {
     if (!canThrow(sim)) return;
+    if (picking && !canRetarget) return;
     if (pauseToPick) setPicking(slot);
     else throwToSlot(slot, alt ? other(throwType) : throwType);
   };
@@ -142,6 +145,7 @@ export function LivePlay(props: Props) {
       if (picking) {
         if (k === 'b') throwToSlot(picking, 'bullet');
         else if (k === 'l') throwToSlot(picking, 'lob');
+        else if (!canRetarget) return;
         else if (e.key === 'Escape') setPicking(null);
         else {
           const m = /^Digit([1-5])$/.exec(e.code);
@@ -204,7 +208,10 @@ export function LivePlay(props: Props) {
               <button className="primary" onClick={() => throwToSlot(picking, 'bullet')}>Bullet (B)<small>Fast and flat</small></button>
               <button className="primary" onClick={() => throwToSlot(picking, 'lob')}>Lob (L)<small>Over the top</small></button>
             </div>
-            <button className="link" onClick={() => setPicking(null)}>Cancel (Esc)</button>
+            {canRetarget
+              ? <p className="fine">Click another receiver or press his number to switch. Esc cancels.</p>
+              : <p className="fine">Locked in: pick the throw.</p>}
+            {canRetarget && <button className="link" onClick={() => setPicking(null)}>Cancel (Esc)</button>}
           </div>
         )}
         {report && report.change && <Banner report={report} />}
@@ -301,7 +308,9 @@ export function LivePlay(props: Props) {
         {phase === 'live' && play.kind === 'pass' && !report && (
           <div className="controls">
             <p>{pauseToPick
-              ? 'Click a receiver or press his number: the play pauses so you can pick bullet or lob.'
+              ? canRetarget
+                ? 'Click a receiver or press his number: the play pauses so you can pick bullet or lob, or switch receivers.'
+                : 'Click a receiver or press his number: the play pauses so you can pick bullet or lob. No switching once you pick.'
               : 'Click a receiver or press his number. Right-click or Shift+number throws the other type.'}</p>
             {pocket !== null && (
               <div className="pocket">

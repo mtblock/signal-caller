@@ -73,6 +73,9 @@ export const COSMETICS: Cosmetic[] = [
   J('monoWhite', 'Color Rush: White', rank('mvp'), '#f5f5f5', '#141414', '#f5f5f5', '#f5f5f5'),
   J('gold', 'Gold Standard', rank('hof'), '#d4a017', '#2a1e00', '#f6d76b', '#d4a017'),
   J('chrome', 'Chrome', rank('hof'), '#b9c2cc', '#20262e', '#dfe5ea', '#8d98a4'),
+  J('heat', 'Heat Check', badge('streak3'), '#e2531b', '#ffd23f', '#1a1a1a', '#e2531b'),
+  J('dynasty', 'Dynasty Crimson', badge('streak10'), '#7a0f1f', '#e0b23a', '#e0b23a', '#7a0f1f'),
+  J('platinum', 'Platinum', badge('perfect158'), '#d9dde3', '#2b3340', '#2b3340', '#d9dde3'),
   J('roadGrey', 'Road Grey', badge('roadWarrior'), '#8e939a', '#1c1f24', '#1c1f24', '#8e939a'),
   J('neon', 'Neon Night', badge('primetime'), '#141414', '#39ff6a', '#141414', '#39ff6a'),
   J('shutoutBlack', 'Blackout', badge('shutout'), '#0d0d0d', '#ffffff', '#0d0d0d', '#ffffff'),
@@ -97,6 +100,8 @@ export const COSMETICS: Cosmetic[] = [
   H('hCream', 'Throwback Cream', rank('allPro'), '#efe3c4', '#7a4a26'),
   H('hChrome', 'Chrome', rank('mvp'), '#d9e0e6', '#8d98a4'),
   H('hGoldChrome', 'Gold Chrome', rank('hof'), '#e8c04a', '#fff3c4'),
+  H('hFlame', 'Flame Stripe', badge('streak5'), '#1a1a1a', '#ff6a1f'),
+  H('hPlatinum', 'Platinum Chrome', badge('flawless'), '#eef1f4', '#b9c2cc'),
   H('hNight', 'Glow Stripe', badge('primetime'), '#141414', '#39ff6a'),
   H('hLadder', 'Gauntlet Gold', badge('gauntlet'), '#111111', '#f2b632'),
 
@@ -107,6 +112,7 @@ export const COSMETICS: Cosmetic[] = [
   FM('fmNavy', 'Navy', rank('proBowl'), '#14254a'),
   FM('fmGold', 'Gold', rank('allPro'), '#e0b23a'),
   FM('fmOrange', 'Orange', badge('blitzBeater'), '#f26a1b'),
+  FM('fmPlatinum', 'Platinum', badge('perfect158'), '#e5e4e2'),
 
   // ── gear ──
   SL('slNone', 'No sleeves', free, ''),
@@ -114,6 +120,7 @@ export const COSMETICS: Cosmetic[] = [
   SL('slWhite', 'White sleeves', rank('starter'), '#f2f2f2'),
   SL('slTeam', 'Team-color sleeves', badge('filmRoom'), 'team'),
   SL('slGold', 'Gold sleeves', rank('mvp'), '#e0b23a'),
+  SL('slPlatinum', 'Platinum sleeves', badge('flawless'), '#d9dde3'),
   SO('soTeam', 'Uniform socks', free, 'uniform'),
   SO('soWhite', 'White socks', free, '#f2f2f2'),
   SO('soBlack', 'Black socks', rank('starter'), '#141414'),
@@ -123,6 +130,7 @@ export const COSMETICS: Cosmetic[] = [
   CL('clGold', 'Gold cleats', rank('proBowl'), '#e0b23a'),
   CL('clNeon', 'Neon cleats', badge('airShow'), '#39ff6a'),
   CL('clRed', 'Red cleats', badge('comeback'), '#e53935'),
+  CL('clFire', 'Fire cleats', badge('streak3'), '#ff6a1f'),
 
   // ── field: turf [light, dark] ──
   { id: 'tClassic', slot: 'turf', name: 'Classic stripes', unlock: free, colors: ['#48a248', '#3f9140'], pattern: 'stripes' },
@@ -138,6 +146,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'ezTeam', slot: 'endzone', name: 'Your colors', unlock: rank('starter'), colors: ['team', 'opp'], pattern: 'solid' },
   { id: 'ezDiag', slot: 'endzone', name: 'Diagonal stripes', unlock: rank('proBowl'), colors: ['team', 'opp'], pattern: 'diagonal' },
   { id: 'ezChecker', slot: 'endzone', name: 'Checkered', unlock: badge('perfect'), colors: ['team', 'opp'], pattern: 'checker' },
+  { id: 'ezDynasty', slot: 'endzone', name: 'Dynasty gold trim', unlock: badge('streak10'), colors: ['team', 'opp'], pattern: 'gold' },
   { id: 'ezBlackGold', slot: 'endzone', name: 'Black & gold', unlock: badge('gauntlet'), colors: ['#111111', '#111111'], pattern: 'gold' },
 
   // ── stadium: your home crowd ──
@@ -145,6 +154,7 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'crSea', slot: 'crowd', name: 'Sea of your colors', unlock: rank('starter'), colors: ['team'] },
   { id: 'crWhite', slot: 'crowd', name: 'Whiteout', unlock: badge('franchise'), colors: ['#f2f2f2', '#dcdcdc', '#c8c8c8'] },
   { id: 'crBlack', slot: 'crowd', name: 'Blackout', unlock: badge('shutout'), colors: ['#141414', '#262626', '#383838'] },
+  { id: 'crFire', slot: 'crowd', name: 'Sea of flames', unlock: badge('streak5'), colors: ['#ff6a1f', '#e2531b', '#ffd23f'] },
   { id: 'crGold', slot: 'crowd', name: 'Gold rush', unlock: rank('hof'), colors: ['#e0b23a', '#c8981e', '#f6d76b'] },
 ];
 

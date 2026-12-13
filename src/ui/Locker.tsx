@@ -80,7 +80,7 @@ function Status({ earned }: { earned: boolean }) {
 
 export function Locker({ profile, career, onChange, onBack, careerTable }: Props) {
   const [tab, setTab] = useState<Tab>('profile');
-  const totals = careerTotals(career);
+  const totals = careerTotals(career, profile);
   const { rank, next } = rankFor(totals.points);
   const uni = yourUniform(profile.look);
   const equip = (c: Cosmetic) => available(c.unlock, profile, totals.points) && onChange({ ...profile, look: { ...profile.look, [c.slot]: c.id } });

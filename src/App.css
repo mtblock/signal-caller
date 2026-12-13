@@ -445,3 +445,6 @@ button.link { background: none; border: none; box-shadow: none; color: var(--cya
 .settings-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 14px; border-top: 2px dashed var(--line); }
 .settings-foot small { color: var(--dim); font-size: 0.8rem; }
 .settings-foot .big { width: 100%; }
+
+.player-card .streak { display: block; color: #ff8a3d; }
+.records .badge.perfect { color: #e5e4e2; border-color: #e5e4e2; }

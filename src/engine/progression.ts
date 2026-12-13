@@ -2,7 +2,7 @@
 // badges earned, and what each unlocks. Saved in localStorage.
 
 import { COSMETICS, DEFAULT_LOOK, RANKS, type Cosmetic, type Criterion, type Rank, type Slot } from '../data/cosmetics';
-import { BADGES, badgeById, type Badge, type CareerTotals, type GameSummary } from '../data/badges';
+import { BADGES, badgeById, isPerfectRating, type Badge, type CareerTotals, type GameSummary } from '../data/badges';
 import { LADDER } from '../data/ladder';
 import { legendById } from '../data/legends';
 import { DIFFICULTIES, type Career } from './career';
@@ -14,7 +14,7 @@ import { passerRating, qbGrade } from './game';
  * item's real unlock criteria and whether you've actually earned it. On only when running the
  * local dev server (npm run dev); the published site has real progression.
  */
-export const DEV_UNLOCK_ALL = import.meta.env.DEV;
+export const DEV_UNLOCK_ALL = import.meta.env?.DEV ?? false;
 
 export interface Profile {
   name: string;
@@ -23,12 +23,17 @@ export interface Profile {
   look: Record<Slot, string>;
   /** Badge id → ISO date earned. */
   earned: Record<string, string>;
+  /** Current run of consecutive wins (a loss or tie ends it), and the best ever. */
+  streak: number;
+  bestStreak: number;
+  /** Games with a perfect 158.3 passer rating. */
+  perfectGames: number;
 }
 
 const KEY = 'qbsim.profile.v1';
 
 export function loadProfile(): Profile {
-  const base: Profile = { name: 'YOU', badge: null, look: { ...DEFAULT_LOOK }, earned: {} };
+  const base: Profile = { name: 'YOU', badge: null, look: { ...DEFAULT_LOOK }, earned: {}, streak: 0, bestStreak: 0, perfectGames: 0 };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
@@ -51,8 +56,8 @@ export function saveProfile(p: Profile) {
 
 // ── ranks ────────────────────────────────────────────────────────────────────
 
-export function careerTotals(c: Career): CareerTotals & { points: number } {
-  const t = { games: 0, wins: 0, td: 0, points: 0 };
+export function careerTotals(c: Career, p?: Pick<Profile, 'bestStreak' | 'perfectGames'>): CareerTotals & { points: number } {
+  const t = { games: 0, wins: 0, td: 0, points: 0, bestStreak: p?.bestStreak ?? 0, perfectGames: p?.perfectGames ?? 0 };
   for (const d of DIFFICULTIES) {
     t.games += c[d].games;
     t.wins += c[d].wins;
@@ -108,13 +113,22 @@ export interface ProgressResult {
   newBadges: Badge[];
   rankUp: Rank | null;
   newUnlocks: Cosmetic[];
+  /** Win streak after this game, and the streak this game ended (if it was a loss or tie). */
+  streak: number;
+  streakEnded: number;
+  perfect: boolean;
 }
 
 /** Checks a finished game for badges. `before`/`after` are career QB points around this game. */
 export function recordProgress(g: GameState, career: Career, beforePoints: number): ProgressResult {
   const p = loadProfile();
-  const totals = careerTotals(career);
   const summary: GameSummary = { g, win: g.you > g.opp, rating: passerRating(g.stats), grade: qbGrade(g.stats) };
+  const streakEnded = summary.win ? 0 : p.streak;
+  p.streak = summary.win ? p.streak + 1 : 0;
+  p.bestStreak = Math.max(p.bestStreak, p.streak);
+  const perfect = isPerfectRating(summary);
+  if (perfect) p.perfectGames += 1;
+  const totals = careerTotals(career, p);
   const today = new Date().toISOString().slice(0, 10);
   const newBadges: Badge[] = [];
   const unlockedBefore = new Set(COSMETICS.filter((c) => met(c.unlock, p, beforePoints)).map((c) => c.id));
@@ -133,5 +147,5 @@ export function recordProgress(g: GameState, career: Career, beforePoints: numbe
   const now = rankFor(totals.points).rank;
   const newUnlocks = COSMETICS.filter((c) => !unlockedBefore.has(c.id) && met(c.unlock, p, totals.points));
   saveProfile(p);
-  return { profile: p, newBadges, rankUp: now.id !== was.id ? now : null, newUnlocks };
+  return { profile: p, newBadges, rankUp: now.id !== was.id ? now : null, newUnlocks, streak: p.streak, streakEnded, perfect };
 }

@@ -184,7 +184,8 @@ export default function App() {
     setCareer(res.career);
     const prog = recordProgress(g, res.career, before);
     setLastProgress(prog);
-    setProfile((p) => ({ ...p, earned: prog.profile.earned }));
+    const { earned, streak, bestStreak, perfectGames } = prog.profile;
+    setProfile((p) => ({ ...p, earned, streak, bestStreak, perfectGames }));
   };
 
   /** Late in a half with the clock running, the right tempo is usually obvious: pick it for you. */
@@ -280,7 +281,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const totals = careerTotals(career);
+  const totals = careerTotals(career, profile);
   const myBadge = badgeById(profile.badge);
 
   if (view === 'locker') {
@@ -314,6 +315,7 @@ export default function App() {
           <div>
             <strong>{profile.name || 'YOU'}</strong>
             <small>{rank.name} · {totals.points.toLocaleString()} career QB pts</small>
+            {profile.streak >= 2 && <small className="streak">🔥 {profile.streak}-game win streak</small>}
           </div>
         </button>
         <button className="settings-summary" onClick={() => setSettingsOpen(true)}>
@@ -460,6 +462,9 @@ export default function App() {
             <div className="records">
               {lastRecord.newHigh && <span className="badge">🏆 New {DIFF_NAME[report.game.difficulty]} high score: {report.game.stats.points} QB pts</span>}
               {lastRecord.newBestRating && <span className="badge">⭐ Best passer rating</span>}
+              {lastProgress?.perfect && <span className="badge perfect">💎 Perfect passer rating: 158.3</span>}
+              {lastProgress && lastProgress.streak >= 2 && <span className="badge">🔥 {lastProgress.streak}-game win streak</span>}
+              {lastProgress && lastProgress.streakEnded >= 2 && <span className="badge">Win streak ended at {lastProgress.streakEnded}</span>}
               {lastProgress?.rankUp && <span className="badge">⬆ Rank up: {lastProgress.rankUp.name}</span>}
               {lastProgress?.newBadges.map((b) => (
                 <span key={b.id} className="badge badge-earned"><BadgeIcon icon={b.icon} size={22} /> New badge: {b.name}</span>
